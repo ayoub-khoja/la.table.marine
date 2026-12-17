@@ -89,6 +89,13 @@ export async function POST(request) {
       );
     }
 
+    if (date === "2026-12-31") {
+      return NextResponse.json(
+        { success: false, error: "Le 31 décembre est complet." },
+        { status: 400 }
+      );
+    }
+
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json(
         { success: false, error: "Adresse e-mail invalide." },
