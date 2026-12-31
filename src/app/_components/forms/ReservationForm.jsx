@@ -99,12 +99,6 @@ function parseISODate(isoDate) {
   return date;
 }
 
-const FULLY_BOOKED_DATES = new Set(["2026-12-31"]);
-
-function isFullyBookedDate(isoDate) {
-  return FULLY_BOOKED_DATES.has(isoDate);
-}
-
 function toISODate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -247,11 +241,9 @@ function ReservationDateField({ value, minDate, invalid, onChange, onBlur }) {
                 const past = Boolean(min && day < new Date(min.getFullYear(), min.getMonth(), min.getDate()));
                 const outside = day.getMonth() !== viewMonth.getMonth();
                 const iso = toISODate(day);
-                const fullyBooked = isFullyBookedDate(iso);
-                const unavailable = past || fullyBooked;
                 const className = [
                   "tst-reservation-wizard__calendar-day",
-                  unavailable ? "is-past" : "",
+                  past ? "is-past" : "",
                   outside ? "is-outside" : "",
                   selected && isSameCalendarDay(day, selected) ? "is-selected" : "",
                   isSameCalendarDay(day, today) ? "is-today" : "",
@@ -264,15 +256,10 @@ function ReservationDateField({ value, minDate, invalid, onChange, onBlur }) {
                     key={iso}
                     type="button"
                     className={className}
-                    disabled={unavailable}
-                    aria-label={
-                      fullyBooked
-                        ? `${formatDateLabel(iso)}, complet`
-                        : formatDateLabel(iso)
-                    }
-                    title={fullyBooked ? "Complet" : undefined}
+                    disabled={past}
+                    aria-label={formatDateLabel(iso)}
                     onClick={() => {
-                      if (unavailable) return;
+                      if (past) return;
                       onChange(iso);
                       setOpen(false);
                     }}
@@ -394,9 +381,6 @@ const ReservationForm = () => {
     if (!values.phone) errors.phone = "Champ requis";
     if (!values.person) errors.person = "Champ requis";
     if (!values.date) errors.date = "Veuillez sélectionner une date.";
-    else if (isFullyBookedDate(values.date)) {
-      errors.date = "Le 31 décembre est complet.";
-    }
     if (!values.time) errors.time = "Champ requis";
     if (!values.email) {
       errors.email = "Champ requis";
